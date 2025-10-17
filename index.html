@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My E-Commerce Shop</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background-color: #f7f7f7; }
+
+        /* Navbar */
+        header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-size: 24px; font-weight: bold; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .nav-right input[type="text"] { padding: 5px 10px; border-radius: 5px; border: none; }
+        .nav-right button { background-color: white; color: #4CAF50; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; }
+        .nav-right button:hover { background-color: #ddd; }
+
+        /* Advertisement / Hero Banner */
+        .ad-banner {
+            width: 100%;
+            height: 300px; /* Adjust height as needed */
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .ad-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Ensures the image fills the space nicely */
+            display: block;
+        }
+
+        /* Products Grid */
+        .product-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+        }
+        .product-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0px 4px 6px rgba(0,0,0,0.1);
+            width: 250px;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+        .product-card:hover { transform: scale(1.05); }
+        .product-card img { max-width: 100%; border-radius: 8px; }
+        .product-card h2 { font-size: 20px; margin: 10px 0 5px; }
+        .product-card p { font-size: 14px; color: #555; }
+        .product-card .price { font-weight: bold; margin-top: 10px; font-size: 18px; }
+        .product-card button { margin-top: 10px; padding: 10px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .product-card button:hover { background-color: #45a049; }
+
+        /* Footer */
+        footer {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-section { flex: 1 1 200px; }
+        .footer-section h3 { margin-bottom: 10px; }
+        .footer-section ul { list-style: none; }
+        .footer-section ul li { margin-bottom: 5px; }
+        .footer-section ul li a { color: #ddd; text-decoration: none; }
+        .footer-section ul li a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <div class="logo">ShopEasy</div>
+        <div class="nav-right">
+            <input type="text" placeholder="Search products...">
+            <button id="favorites-btn">❤️ Favorites</button>
+            <button id="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+        </div>
+    </header>
+
+    <!-- Advertisement Banner -->
+    
+
+    <!-- Products Section -->
+    <main>
+        <div id="product-container" class="product-container"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-section">
+            <h3>ShopEasy</h3>
+            <p>Your one-stop online store for electronics, gadgets, and more!</p>
+        </div>
+        <div class="footer-section">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Products</a></li>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3>Contact</h3>
+            <ul>
+                <li>Email: support@shopeasy.com</li>
+                <li>Phone: +1 234 567 890</li>
+                <li>Address: 123 Main Street, City, Country</li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- Script -->
+    <script>
+        const products = [
+            { id:1, name:"Smartphone", description:"Latest smartphone with amazing features.", price:499, image:"https://cdn.arstechnica.net/wp-content/uploads/2017/09/8-2.jpg" },
+            { id:2, name:"Laptop", description:"High-performance laptop for work and gaming.", price:999, image:"https://pngimg.com/uploads/laptop/laptop_PNG5928.png" },
+            { id:3, name:"Headphones", description:"Noise-cancelling over-ear headphones.", price:199, image:"https://www.bhphotovideo.com/images/images2500x2500/beats_by_dr_dre_900_00273_01_studio_over_ear_headphones_second_1049532.jpg" },
+            { id:4, name:"Smartwatch", description:"Track your health and notifications easily.", price:149, image:"https://specials-images.forbesimg.com/imageserve/5fd7f73527ade1ac150b7c9e/960x0.jpg?cropX1=0&cropX2=500&cropY1=0&cropY2=500" }
+        ];
+
+        const container = document.getElementById("product-container");
+        let cart = [];
+
+        function updateCart() {
+            const cartCount = document.getElementById("cart-count");
+            let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        function addToCart(product) {
+            const existing = cart.find(item => item.id === product.id);
+            if(existing){ existing.quantity += 1; }
+            else { cart.push({...product, quantity:1}); }
+            updateCart();
+            alert(`${product.name} added to cart!`);
+        }
+
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product-card";
+            card.innerHTML = `
+                <img src="${product.image}" alt="${product.name}">
+                <h2>${product.name}</h2>
+                <p>${product.description}</p>
+                <div class="price">$${product.price}</div>
+                <button>Add to Cart</button>
+            `;
+            card.querySelector("button").addEventListener("click", () => addToCart(product));
+            container.appendChild(card);
+        });
+
+        // Optional: Favorite Button (dummy)
+        document.getElementById("favorites-btn").addEventListener("click", () => alert("Favorites feature coming soon!"));
+        document.getElementById("cart-btn").addEventListener("click", () => alert("Cart feature coming soon!"));
+    </script>
+</body>
+</html>
